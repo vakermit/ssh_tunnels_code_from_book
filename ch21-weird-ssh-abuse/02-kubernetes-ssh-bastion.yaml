@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssh-bastion
+spec:
+  replicas: 2  # HA bastion
+  selector:
+    matchLabels:
+      app: ssh-bastion
+  template:
+    metadata:
+      labels:
+        app: ssh-bastion
+    spec:
+      containers:
+      - name: sshd
+        image: your-hardened-ssh-image:latest
+        ports:
+        - containerPort: 22
+        volumeMounts:
+        - name: host-keys
+          mountPath: /etc/ssh/keys
+          readOnly: true
+      volumes:
+      - name: host-keys
+        secret:
+          secretName: ssh-bastion-host-keys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssh-bastion
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 22
+    targetPort: 22
+  selector:
+    app: ssh-bastion

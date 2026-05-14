@@ -1,0 +1,8 @@
+# Check Windows Firewall status:
+Get-NetFirewallProfile | Select Name, Enabled
+
+# List rules that might block:
+Get-NetFirewallRule -Direction Inbound -Action Block | Where-Object {$_.Enabled -eq 'True'}
+
+# Check if a specific port is allowed:
+Test-NetConnection -ComputerName localhost -Port 5432

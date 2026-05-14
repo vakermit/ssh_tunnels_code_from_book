@@ -1,0 +1,7 @@
+# GitHub Actions
+- name: Setup SSH
+  run: |
+    mkdir -p ~/.ssh
+    echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+    chmod 600 ~/.ssh/deploy_key
+    echo "${{ secrets.KNOWN_HOSTS }}" >> ~/.ssh/known_hosts

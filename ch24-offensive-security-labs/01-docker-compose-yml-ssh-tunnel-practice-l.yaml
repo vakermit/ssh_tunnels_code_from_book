@@ -1,0 +1,70 @@
+# docker-compose.yml — SSH Tunnel Practice Lab
+# Note: no 'version:' key — it's obsolete in Docker Compose v2+
+networks:
+  dmz:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.10.0/24
+  internal:
+    driver: bridge
+    internal: true  # No internet access
+    ipam:
+      config:
+        - subnet: 172.16.20.0/24
+  deep:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.16.30.0/24
+
+services:
+  attacker:
+    image: kalilinux/kali-rolling
+    networks:
+      dmz:
+        ipv4_address: 172.16.10.5
+    command: /bin/bash -c "apt update && apt install -y openssh-client proxychains4 nmap && tail -f /dev/null"
+    cap_add:
+      - NET_ADMIN
+
+  pivot1:
+    build:
+      context: .
+      dockerfile: Dockerfile.pivot
+    networks:
+      dmz:
+        ipv4_address: 172.16.10.100
+      internal:
+        ipv4_address: 172.16.20.100
+    hostname: pivot1
+
+  pivot2:
+    build:
+      context: .
+      dockerfile: Dockerfile.pivot
+    networks:
+      internal:
+        ipv4_address: 172.16.20.200
+      deep:
+        ipv4_address: 172.16.30.200
+    hostname: pivot2
+
+  target-db:
+    image: postgres:15
+    networks:
+      deep:
+        ipv4_address: 172.16.30.50
+    environment:
+      POSTGRES_PASSWORD: supersecretflag
+      POSTGRES_DB: ctf_flags
+    # Only reachable from 'deep' network — must pivot to reach
+
+  target-web:
+    image: nginx:alpine
+    networks:
+      deep:
+        ipv4_address: 172.16.30.80
+    volumes:
+      - ./flag.html:/usr/share/nginx/html/flag.html

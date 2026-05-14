@@ -1,0 +1,25 @@
+# /etc/systemd/system/ssh-tunnel.service
+[Unit]
+Description=Persistent SSH Reverse Tunnel to VPS
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tunneluser
+Environment="AUTOSSH_GATETIME=0"
+Environment="AUTOSSH_POLL=30"
+ExecStart=/usr/bin/autossh -M 0 \
+    -o "ServerAliveInterval=15" \
+    -o "ServerAliveCountMax=3" \
+    -o "ExitOnForwardFailure=yes" \
+    -o "StrictHostKeyChecking=accept-new" \
+    -N \
+    -R 2222:localhost:22 \
+    -i /home/tunneluser/.ssh/id_tunnel \
+    tunnel@vps.example.com
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

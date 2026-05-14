@@ -1,0 +1,9 @@
+{
+  "remote.SSH.defaultExtensions": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "ms-python.python"
+  ],
+  "remote.SSH.localServerDownload": "auto",
+  "remote.SSH.useLocalServer": true
+}

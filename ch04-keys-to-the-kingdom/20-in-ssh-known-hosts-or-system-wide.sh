@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# In ~/.ssh/known_hosts (or system-wide):
+@cert-authority *.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI...

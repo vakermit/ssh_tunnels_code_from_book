@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Fan-out command execution
+pdsh -w server[01-50].prod.internal "free -m | grep Mem"
+# Output: server01: Mem: 16384 ...
+#         server02: Mem: 32768 ...
+# etc.

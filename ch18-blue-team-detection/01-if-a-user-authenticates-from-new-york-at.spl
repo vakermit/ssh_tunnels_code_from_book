@@ -1,0 +1,9 @@
+index=auth sourcetype=sshd action=success
+| iplocation src_ip
+| sort user, _time
+| streamstats current=f last(City) as prev_city, last(_time) as prev_time, last(lat) as prev_lat, last(lon) as prev_lon by user
+| eval distance_km = 6371 * acos(cos(lat*pi()/180) * cos(prev_lat*pi()/180) * cos((prev_lon-lon)*pi()/180) + sin(lat*pi()/180) * sin(prev_lat*pi()/180))
+| eval time_diff_hours = (_time - prev_time) / 3600
+| eval speed_kmh = distance_km / time_diff_hours
+| where speed_kmh > 900
+| table user, prev_city, City, distance_km, time_diff_hours, speed_kmh

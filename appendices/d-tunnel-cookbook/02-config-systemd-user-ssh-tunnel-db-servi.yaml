@@ -1,0 +1,18 @@
+# ~/.config/systemd/user/ssh-tunnel-db.service
+[Unit]
+Description=SSH Tunnel to Production DB
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ssh -N -L 5433:db.internal:5432 user@bastion.company.com \
+    -o ServerAliveInterval=30 \
+    -o ServerAliveCountMax=3 \
+    -o ExitOnForwardFailure=yes \
+    -o BatchMode=yes \
+    -i %h/.ssh/id_ed25519_work
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,9 @@
+# Start the agent service:
+Get-Service ssh-agent | Set-Service -StartupType Automatic
+Start-Service ssh-agent
+
+# Add key:
+ssh-add C:\Users\you\.ssh\id_ed25519
+
+# Check it works:
+ssh-add -l

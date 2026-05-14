@@ -1,0 +1,17 @@
+# debug-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug-tunnel
+  namespace: default
+spec:
+  containers:
+  - name: ssh
+    image: linuxserver/openssh-server:latest
+    ports:
+    - containerPort: 2222
+    env:
+    - name: PUBLIC_KEY
+      value: "ssh-ed25519 AAAA... your-key"
+    - name: USER_NAME
+      value: "tunnel"

@@ -1,0 +1,15 @@
+{
+    "type": "python",
+    "request": "attach",
+    "name": "Attach to Remote Python",
+    "connect": {
+        "host": "localhost",
+        "port": 5678
+    },
+    "pathMappings": [
+        {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/app"
+        }
+    ]
+}

@@ -1,0 +1,16 @@
+# /etc/fail2ban/jail.local
+[sshd]
+enabled = true
+port = ssh
+filter = sshd
+logpath = /var/log/auth.log
+maxretry = 3
+findtime = 600
+bantime = 3600
+banaction = nftables-multiport
+# Progressive ban: repeat offenders get longer bans
+bantime.increment = true
+bantime.factor = 2
+bantime.maxtime = 604800
+# Ignore management network
+ignoreip = 10.0.0.0/24 127.0.0.1/8

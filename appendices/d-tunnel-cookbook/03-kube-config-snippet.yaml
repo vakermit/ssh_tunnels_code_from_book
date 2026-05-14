@@ -1,0 +1,8 @@
+# ~/.kube/config snippet:
+clusters:
+- cluster:
+    server: https://127.0.0.1:6443
+    certificate-authority-data: <base64-ca-cert>
+    # OR for testing only:
+    # insecure-skip-tls-verify: true
+  name: prod-via-tunnel

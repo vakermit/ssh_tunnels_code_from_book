@@ -1,0 +1,17 @@
+groups:
+- name: ssh_tunnels
+  rules:
+  - alert: SSHTunnelDown
+    expr: ssh_tunnel_up == 0
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "SSH tunnel {{ $labels.name }} is down"
+      
+  - alert: SSHTunnelFlapping
+    expr: increase(ssh_tunnel_restarts_total[1h]) > 5
+    labels:
+      severity: warning
+    annotations:
+      summary: "SSH tunnel {{ $labels.name }} restarted {{ $value }} times in 1h"

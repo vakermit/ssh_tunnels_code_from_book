@@ -1,0 +1,17 @@
+# Example access policy (pseudocode)
+policy:
+  name: "Production SSH Access"
+  effect: allow
+  conditions:
+    - user.groups contains "sre-team"
+    - device.managed == true
+    - device.disk_encrypted == true
+    - device.os_updated_within_days <= 30
+    - user.mfa_verified_within_minutes <= 60
+    - request.time_of_day between "06:00" and "22:00"
+    - NOT (user.location.country in ["CN", "RU", "KP"])
+    - session.risk_score < 0.7
+  actions:
+    - grant_ssh_certificate(ttl: "4h", principals: ["deploy"])
+    - enable_session_recording
+    - notify_channel("#prod-access")

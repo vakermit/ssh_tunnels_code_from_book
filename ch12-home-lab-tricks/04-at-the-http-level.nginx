@@ -1,0 +1,5 @@
+# At the http level
+limit_req_zone $binary_remote_addr zone=services:10m rate=10r/s;
+
+# In each server block
+limit_req zone=services burst=20 nodelay;

@@ -1,0 +1,84 @@
+# docker-compose-corporate.yml
+networks:
+  internet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.100.0/24
+  dmz:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.1.0/24
+  internal:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
+  management:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.20.0/24
+
+services:
+  # Attacker on the "internet"
+  attacker:
+    image: kalilinux/kali-rolling
+    networks:
+      internet:
+        ipv4_address: 192.168.100.5
+    command: tail -f /dev/null
+
+  # Firewall/router connecting internet to DMZ
+  firewall:
+    build: ./firewall
+    networks:
+      internet:
+        ipv4_address: 192.168.100.1
+      dmz:
+        ipv4_address: 172.16.1.1
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+
+  # Web server in DMZ (the initial target)
+  webserver:
+    build: ./webserver
+    networks:
+      dmz:
+        ipv4_address: 172.16.1.10
+      internal:
+        ipv4_address: 10.10.10.10
+    # Dual-homed: DMZ + Internal (misconfiguration to exploit)
+
+  # Bastion host (SSH jump box)
+  bastion:
+    build: ./pivot-host
+    networks:
+      internal:
+        ipv4_address: 10.10.10.5
+      management:
+        ipv4_address: 10.10.20.5
+    # The proper way to reach management — through bastion
+
+  # Domain controller (final target)
+  dc:
+    build: ./dc
+    networks:
+      management:
+        ipv4_address: 10.10.20.10
+    # Only reachable from management network
+
+  # Database server
+  database:
+    image: mysql:8
+    networks:
+      management:
+        ipv4_address: 10.10.20.50
+    environment:
+      MYSQL_ROOT_PASSWORD: "corp_secret_2024"
+      MYSQL_DATABASE: "hr_records"

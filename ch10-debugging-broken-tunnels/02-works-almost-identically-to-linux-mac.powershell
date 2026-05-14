@@ -1,0 +1,2 @@
+# Works almost identically to Linux/Mac:
+ssh -L 5432:db:5432 bastion

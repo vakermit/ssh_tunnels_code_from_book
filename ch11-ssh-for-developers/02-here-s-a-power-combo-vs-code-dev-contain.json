@@ -1,0 +1,8 @@
+// .devcontainer/devcontainer.json
+{
+  "name": "Remote Dev Container",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "forwardPorts": [3000, 5432, 6379]
+}

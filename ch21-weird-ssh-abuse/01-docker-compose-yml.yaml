@@ -1,0 +1,26 @@
+# docker-compose.yml
+services:
+  bastion:
+    image: linuxserver/openssh-server
+    environment:
+      - PUBLIC_KEY_FILE=/config/authorized_keys
+      - USER_NAME=tunnel
+      - SUDO_ACCESS=false
+    ports:
+      - "2222:2222"
+    volumes:
+      - ./authorized_keys:/config/authorized_keys:ro
+    networks:
+      - internal
+      - external
+
+  database:
+    image: postgres:15
+    networks:
+      - internal
+    # No ports exposed — only reachable through bastion
+    
+networks:
+  internal:
+    internal: true  # No external access
+  external:
